@@ -1,69 +1,91 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(void) {
-
-    //输入成绩
-    int count;//学生人数
-
+// 成绩录入函数
+int* inputScores(int* count) {
+    // 仅负责录入成绩
     printf("请输入学生人数：");
-    scanf("%d", &count); //输入学生人数
-
-    int* score = (int*)malloc(count * sizeof(int));//动态分配内存
-
-    printf("请输入学生成绩(空格分隔)：");
-    for (int i = 0; i < count; i++) {
-        scanf("%d", &score[i]); //输入成绩
-    }                                   //示例：60 70 49 90 100 85 95 88 92 89
+    scanf("%d", count); //输入学生人数
     //清理输入缓冲区
     scanf("%*c");
 
-    //总成绩
-    int sum = 0;
-    for (int i = 0; i < count; i++) {
-        sum += score[i];
+    int* score = (int*)malloc(*count * sizeof(int));//动态分配内存
+
+    printf("请输入学生成绩(空格分隔)：");
+    for (int i = 0; i < *count; i++) {
+        scanf("%d", &score[i]); //输入成绩
     }
-    //平均成绩
-    int avg = sum / count;
-    //最高分
-    int max = score[0];
+    //清理输入缓冲区
+    scanf("%*c");
+
+    return score;
+}
+
+// 成绩计算函数
+void calculateStats(const int scores[], int count,
+                    int *sum, int *average, int *max, int *min, int *passCount) {
+    // 仅负责统计计算
     for (int i = 0; i < count; i++) {
-        if (score[i] > max) {
-            max = score[i];
+        *sum += scores[i];
+        if (scores[i] >= 60) {
+            (*passCount)++; // 及格人数增加
+        }
+        if (scores[i] > *max) {
+            *max = scores[i]; // 更新最高分
+        }
+        if (scores[i] < *min) {
+            *min = scores[i]; // 更新最低分
         }
     }
-    //最低分
-    int min = score[0];
-    for (int i = 0; i < count; i++) {
-        if (score[i] < min) {
-            min = score[i];
-        }
+    *average = *sum / count; // 计算平均成绩
+}
+
+// 成绩等级判断函数
+char* getGrade(int score){
+    // 仅根据分数返回等级(A/B/C/D/F)
+    if (score >= 90) {
+        return "优秀";
+    } else if (score >= 80) {
+        return "良好";
+    } else if (score >= 70) {
+        return "中等";
+    } else if (score >= 60) {
+        return "及格";
+    } else {
+        return "不及格";
     }
-    //及格人数
-    int pass = 0;
-    for (int i = 0; i < count; i++) {
-        if (score[i] >= 60) {
-            pass++;
-        }
-    }
-    //输出
+}
+
+// 结果输出函数
+void outputResults(const int scores[], int count, int sum, int avg, int max, int min, int pass) {
+    // 仅负责格式化输出
     printf("学生成绩统计系统\n");
     printf("学生成绩：");
     for (int i = 0; i < count; i++) {
-        if (score[i] >= 90) {
-            printf("%d-优秀 ", score[i]);
-        } else if (score[i] < 90 && score[i] >= 80) {
-            printf("%d-良好 ", score[i]);
-        } else if (score[i] < 80 && score[i] >= 70) {
-            printf("%d-中等 ", score[i]);
-        } else if (score[i] < 70 && score[i] >= 60) {
-            printf("%d-及格 ", score[i]);
-        } else {
-            printf("%d-不及格 ", score[i]);
-        }
+        printf("%d-%s ", scores[i], getGrade(scores[i]));
     }
     printf("共%d个学生\n", count);
     printf("总成绩：%d，平均成绩：%d，最高分：%d，最低分：%d，及格人数：%d\n", sum, avg, max, min, pass);
+}
+
+
+int main(void) {
+    // 初始化变量
+    int count; //学生人数
+    int sum = 0; //总成绩
+    int avg = 0; //平均成绩
+    int max = 0; //最高分
+    int min = 0; //最低分
+    int pass = 0; //及格人数
+
+    //输入成绩
+    int* score = inputScores(&count); //成绩录入函数的调用
+
+    // 计算成绩统计
+    calculateStats(score, count, &sum, &avg, &max, &min, &pass);
+
+    //输出
+    outputResults(score, count, sum, avg, max, min, pass);
 
     //释放内存
     free(score);
