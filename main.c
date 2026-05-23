@@ -1,7 +1,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// 成绩录入函数
+// 菜单函数
+int displayMenu() {
+    printf("学生成绩统计系统\n");
+    printf("1. 录入成绩\n");
+    printf("2. 输出成绩\n");
+    printf("3. 退出\n");
+    printf("请输入您的选择：");
+    int choice;
+    scanf("%d", &choice);
+    return choice;
+}
+
+//// 成绩录入函数
 int* inputScores(int* count) {
     // 仅负责录入成绩
     printf("请输入学生人数：");
@@ -25,6 +37,12 @@ int* inputScores(int* count) {
 void calculateStats(const int scores[], int count,
                     int *sum, int *average, int *max, int *min, int *passCount) {
     // 仅负责统计计算
+    *passCount = 0; // 初始化及格人数为0
+    *sum = 0; // 初始化总成绩为0
+    *average = 0; // 初始化平均成绩为0
+    *max = scores[0]; // 初始化最高分为第一个成绩
+    *min = scores[0]; // 初始化最低分为第一个成绩
+
     for (int i = 0; i < count; i++) {
         *sum += scores[i];
         if (scores[i] >= 60) {
@@ -59,33 +77,55 @@ char* getGrade(int score){
 // 结果输出函数
 void outputResults(const int scores[], int count, int sum, int avg, int max, int min, int pass) {
     // 仅负责格式化输出
-    printf("学生成绩统计系统\n");
     printf("学生成绩：");
     for (int i = 0; i < count; i++) {
         printf("%d-%s ", scores[i], getGrade(scores[i]));
     }
     printf("共%d个学生\n", count);
-    printf("总成绩：%d，平均成绩：%d，最高分：%d，最低分：%d，及格人数：%d\n", sum, avg, max, min, pass);
+    printf("总成绩：%d，平均成绩：%d，最高分：%d，最低分：%d，及格人数：%d\n\n", sum, avg, max, min, pass);
 }
 
 
 int main(void) {
     // 初始化变量
-    int count; //学生人数
+    int count = 0; //学生人数
     int sum = 0; //总成绩
     int avg = 0; //平均成绩
     int max = 0; //最高分
     int min = 0; //最低分
     int pass = 0; //及格人数
+    int* score = NULL; //成绩数组指针
 
-    //输入成绩
-    int* score = inputScores(&count); //成绩录入函数的调用
 
-    // 计算成绩统计
-    calculateStats(score, count, &sum, &avg, &max, &min, &pass);
+    // 显示菜单
+    while (1) {
+        int choice = displayMenu();
+        if (choice == 3) {
+            break;
+        }
+        // 其他选项的处理
+        if (choice == 1) {
+            //输入成绩
+            score = inputScores(&count); //成绩录入函数的调用
 
-    //输出
-    outputResults(score, count, sum, avg, max, min, pass);
+            // 计算成绩统计
+            if (score != NULL) {
+                calculateStats(score, count, &sum, &avg, &max, &min, &pass);
+                printf("成绩录入完成\n");
+            }
+            else {
+                printf("请先录入成绩\n");
+            }
+        }
+        else if (choice == 2) {
+            //输出成绩
+            if (score == NULL) {
+                printf("请先录入成绩\n\n");
+            } else {
+                outputResults(score, count, sum, avg, max, min, pass);
+            }
+        }
+    }
 
     //释放内存
     free(score);
