@@ -13,11 +13,18 @@ int displayMenu() {
     return choice;
 }
 
-//// 成绩录入函数
+// 成绩录入函数
 int* inputScores(int* count) {
     // 仅负责录入成绩
     printf("请输入学生人数：");
-    scanf("%d", count); //输入学生人数
+    //输入学生人数(大于0)
+       if (0 == scanf("%d", count)) {
+        printf("输入错误！请输入一个整数。\n");
+        return NULL;
+    } else if (*count <= 0) {
+        printf("输入错误！请输入一个大于0的整数。\n");
+        return NULL;
+    }
     //清理输入缓冲区
     scanf("%*c");
 
@@ -25,11 +32,15 @@ int* inputScores(int* count) {
 
     printf("请输入学生成绩(空格分隔)：");
     for (int i = 0; i < *count; i++) {
-        scanf("%d", &score[i]); //输入成绩
+        //输入成绩(0-100)
+        if (0 == scanf("%d", &score[i])) {
+            printf("输入错误！请输入一个整数。\n");
+            return NULL;
+        } else if (score[i] < 0 || score[i] > 100) {
+            printf("输入错误！请输入一个0-100之间的整数。\n");
+            return NULL;
+        }
     }
-    //清理输入缓冲区
-    scanf("%*c");
-
     return score;
 }
 
@@ -125,6 +136,8 @@ int main(void) {
                 outputResults(score, count, sum, avg, max, min, pass);
             }
         }
+        //清理输入缓冲区
+        scanf("%*c");
     }
 
     //释放内存
