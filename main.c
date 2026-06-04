@@ -2,14 +2,17 @@
 #include <stdlib.h>
 
 #define MAX_CLASSES 3  // 最大支持班级数（可根据需求调整）
+#define SORT_TYPE 1 // 排序类型：1-冒泡排序,2-选择排序
 
 // 主菜单函数
-int displayMenu(int classIdx) {
+int displayMenu(int classIdx, int order) {
     printf("学生成绩统计系统\n");
     printf("1. 录入成绩\n");
     printf("2. 输出成绩\n");
     printf("3.选择班级(当前班级：%d)\n", classIdx + 1);
-    printf("4. 退出\n");
+    printf("5. 排序类型(当前顺序：%s)\n", order == 1 ? "升序" : "降序");
+    printf("6. 查找学生成绩\n");
+    printf("0. 退出\n");
     printf("请输入您的选择：");
     int choice;
     scanf("%d", &choice);
@@ -17,7 +20,7 @@ int displayMenu(int classIdx) {
 }
 
 // 成绩录入函数 (指定班级)
-int inputScores(int classIdx, int* classCountArr, int** classScoreArr) {
+int inputScores(int classIdx, int* classCountArr, int** classScoreArr, int** studentIdArr) {
     int count;
     // 仅负责录入指定班级的学生人数
     printf("请输入班级 %d 的学生人数：", classIdx + 1);
@@ -33,6 +36,7 @@ int inputScores(int classIdx, int* classCountArr, int** classScoreArr) {
     scanf("%*c");
 
     classScoreArr[classIdx] = (int*)malloc(count * sizeof(int));// 为当前班级分配成绩数组内存
+    studentIdArr[classIdx] = (int*)malloc(count * sizeof(int));// 为当前班级分配学号数组内存
     classCountArr[classIdx] = count;//  记录当前班级人数
 
     printf("请输入班级 %d 的学生成绩(空格分隔)：", classIdx + 1);
@@ -49,6 +53,8 @@ int inputScores(int classIdx, int* classCountArr, int** classScoreArr) {
             classScoreArr[classIdx] = NULL;// 重置当前班级成绩数组指针
             return -1;
         }
+        //创建学号(默认从1开始)
+        studentIdArr[classIdx][i] = i + 1;
     }
     return 0;
 }
@@ -94,20 +100,108 @@ char* getGrade(int score){
     }
 }
 
+// 冒泡排序函数(order:1-升序,2-降序)
+void bubbleSort(int nums[], int numsSize, int order, int studentIds[]) {
+    // 仅负责冒泡排序
+    if (order == 1){
+        // 升序排序
+        for (int i = 0; i < numsSize - 1; i++) {
+            for (int j = 0; j < numsSize - 1 - i; j++) {
+                if (nums[j] > nums[j + 1]) {
+                    int temp = nums[j];
+                    int tempStudentId = studentIds[j];
+                    studentIds[j] = studentIds[j + 1];
+                    studentIds[j + 1] = tempStudentId;
+                    nums[j] = nums[j + 1];
+                    nums[j + 1] = temp;
+                }
+            }
+        }
+    } else {
+        // 降序排序
+        for (int i = 0; i < numsSize - 1; i++) {
+            for (int j = 0; j < numsSize - 1 - i; j++) {
+                if (nums[j] < nums[j + 1]) {
+                    int temp = nums[j];
+                    int tempStudentId = studentIds[j];
+                    studentIds[j] = studentIds[j + 1];
+                    studentIds[j + 1] = tempStudentId;
+                    nums[j] = nums[j + 1];
+                    nums[j + 1] = temp;
+                }
+            }
+        }
+       }
+
+
+}
+
+//选择排序函数(order:1-升序,2-降序)
+void selectSort(int nums[], int numsSize, int order, int studentIds[]) {
+    // 仅负责选择排序
+    if (order == 1){
+        // 升序排序
+        for (int i = 0; i < numsSize - 1; i++) {
+            int minIndex = i;
+            for (int j = i + 1; j < numsSize; j++) {
+                if (nums[j] < nums[minIndex]) {
+                    minIndex = j;
+                }
+            }
+            if (minIndex != i) {
+                int temp = nums[i];
+                int tempStudentId = studentIds[i];
+                studentIds[i] = studentIds[minIndex];
+                studentIds[minIndex] = tempStudentId;
+                nums[i] = nums[minIndex];
+                nums[minIndex] = temp;
+            }
+        }
+    } else {
+        // 降序排序
+        for (int i = 0; i < numsSize - 1; i++) {
+            int maxIndex = i;
+            for (int j = i + 1; j < numsSize; j++) {
+                if (nums[j] > nums[maxIndex]) {
+                    maxIndex = j;
+                }
+            }
+            if (maxIndex != i) {
+                int temp = nums[i];
+                int tempStudentId = studentIds[i];
+                studentIds[i] = studentIds[maxIndex];
+                studentIds[maxIndex] = tempStudentId;
+                nums[i] = nums[maxIndex];
+                nums[maxIndex] = temp;
+            }
+        }
+    }
+}
+
+//成绩排序函数(sortType:1-冒泡排序,2-选择排序;order:1-升序,2-降序)
+void sortScores(int scores[], int studentIds[], int count, int order  ,int sortType) {
+    // 仅负责成绩排序
+    if (sortType == 1){
+        bubbleSort(scores, count, order, studentIds);
+    } else {
+        selectSort(scores, count, order, studentIds);
+    }
+}
+
+
 // 结果输出函数
-void outputResults(int classIdx, const int scores[], int count, int sum, int avg, int max, int min, int pass) {
+void outputResults(int classIdx, const int scores[], const int studentIds[], int count, int sum, int avg, int max, int min, int pass) {
     // 仅负责格式化输出
     printf("班级 %d 的成绩统计结果：\n", classIdx + 1);
     printf("学生成绩：");
     for (int i = 0; i < count; i++) {
-        printf("%d-%s ", scores[i], getGrade(scores[i]));
+        printf("%d-%d-%s ", studentIds[i], scores[i], getGrade(scores[i]));
     }
     printf("共%d个学生\n", count);
     printf("总成绩：%d，平均成绩：%d，最高分：%d，最低分：%d，及格人数：%d\n\n", sum, avg, max, min, pass);
 }
 
 // 选择班级函数
-
 int selectClass(int* classIdx) {
     // 仅负责选择班级
     printf("请输入要操作的班级编号（1-%d）：", MAX_CLASSES);
@@ -121,7 +215,17 @@ int selectClass(int* classIdx) {
     return 0;
 }
 
-
+// 学号查找函数
+int searchStudent(int searchStudentId, const int scores[],const int studentIds[], int count) {
+    // 仅负责定位并显示对应成绩和等级
+    for (int i = 0; i < count; i++) {
+        if (studentIds[i] == searchStudentId) {
+            printf("学号：%d，成绩：%d，等级：%s\n", studentIds[i], scores[i], getGrade(scores[i]));
+            return 0;
+        }
+    }
+    return -1;
+}
 int main(void) {
     // 初始化变量
     int sum = 0; //总成绩
@@ -131,13 +235,15 @@ int main(void) {
     int pass = 0; //及格人数
     int classCountArr[MAX_CLASSES] = {0};  // 每个班级的学生人数（下标对应班级1~MAX_CLASSES）
     int* classScoreArr[MAX_CLASSES] = {NULL};  // 二维指针：classScoreArr[班级下标][学生下标]
+    int* studentIdArr[MAX_CLASSES] = {NULL};  // 二维指针：studentIdArr[班级下标][学生下标]
     int classIdx = 0; //默认班级编号为0
+    int order = 1; //默认排序顺序为升序
 
 
     // 显示菜单
     while (1) {
-        int choice = displayMenu(classIdx);
-        if (choice == 4) {
+        int choice = displayMenu(classIdx, order);
+        if (choice == 0) {
             break;
         }
         // 其他选项的处理
@@ -150,13 +256,15 @@ int main(void) {
                     classScoreArr[classIdx] = NULL;
                     classCountArr[classIdx] = 0;
                 }
-                int ret = inputScores(classIdx, classCountArr, classScoreArr);
+                int ret = inputScores(classIdx, classCountArr, classScoreArr, studentIdArr);
                 // 成绩录入验证
                 if (ret == 0) {
                     printf("【班级%d】成绩录入完成！\n", classIdx + 1);
                 } else {
                     printf("【班级%d】成绩录入失败！\n", classIdx + 1);
                 }
+                // 排序
+                sortScores(classScoreArr[classIdx], studentIdArr[classIdx], classCountArr[classIdx], order, SORT_TYPE);
                 break;
             }
             case 2: {//输出指定班级成绩
@@ -164,7 +272,7 @@ int main(void) {
                     printf("请先录入成绩\n\n");
                 } else {
                     calculateStats(classScoreArr[classIdx], classCountArr[classIdx], &sum, &avg, &max, &min, &pass);
-                    outputResults(classIdx, classScoreArr[classIdx], classCountArr[classIdx], sum, avg, max, min, pass);
+                    outputResults(classIdx, classScoreArr[classIdx], studentIdArr[classIdx], classCountArr[classIdx], sum, avg, max, min, pass);
                 }
                 break;
             }
@@ -174,6 +282,22 @@ int main(void) {
                     printf("【班级%d】已选择！\n", classIdx + 1);
                 } else {
                     printf("选择班级失败！\n");
+                }
+                break;
+            }
+            case 5: {//排序类型
+                order = order == 1 ? 2 : 1;
+                printf("排序顺序已切换为：%s\n", order == 1 ? "升序" : "降序");
+                break;
+            }
+            case 6: {//查找学生成绩
+                int searchStudentId;
+                printf("请输入要查找的学号：");
+                scanf("%d", &searchStudentId);
+                int ret = searchStudent(searchStudentId, classScoreArr[classIdx], studentIdArr[classIdx],
+                                        classCountArr[classIdx]);
+                if (ret == -1) {
+                    printf("未找到该学号的学生！\n");
                 }
                 break;
             }
