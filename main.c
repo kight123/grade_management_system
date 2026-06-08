@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define MAX_CLASSES 3  // 最大支持班级数（可根据需求调整）
 #define SORT_TYPE 1 // 排序类型：1-冒泡排序,2-选择排序
@@ -13,6 +14,8 @@ int displayMenu(int classIdx, int order) {
     printf("3.选择班级(当前班级：%d)\n", classIdx + 1);
     printf("5. 排序类型(当前顺序：%s)\n", order == 1 ? "升序" : "降序");
     printf("6. 查找学生成绩\n");
+    printf("7. 修改学生姓名\n");
+    printf("8. 复制班级信息\n");
     printf("0. 退出\n");
     printf("请输入您的选择：");
     int choice;
@@ -245,16 +248,139 @@ int selectClass(int* classIdx) {
 }
 
 // 学号查找函数
-int searchStudent(int searchStudentId, const int scores[],const int studentIds[], int count) {
+int searchStudent(int searchStudentId, const int studentIds[], int count) {
     // 仅负责定位并显示对应成绩和等级
     for (int i = 0; i < count; i++) {
         if (studentIds[i] == searchStudentId) {
-            printf("学号：%d，成绩：%d，等级：%s\n", studentIds[i], scores[i], getGrade(scores[i]));
-            return 0;
+            return i;
         }
     }
     return -1;
 }
+
+// 修改学生姓名功能函数
+int midModifyStudentName( int studentIdx, char* studentNames[], char* newStudentName) {
+    // 仅负责修改学生姓名
+    // 先释放旧内存
+    free(studentNames[studentIdx]);
+    studentNames[studentIdx] = NULL;
+    // 再分配新内存
+    studentNames[studentIdx] = malloc(strlen(newStudentName) + 1);
+    if (studentNames[studentIdx] == NULL) {
+        printf("内存分配失败！\n");
+        return -1;
+    }
+    // 复制新姓名到新内存
+    strcpy(studentNames[studentIdx], newStudentName);
+    printf("姓名修改成功！\n");
+    return 0;
+}
+
+// 修改学生姓名菜单函数
+int modifyStudentNameMenu(const int studentIds[], int count, char* studentNames[]) {
+    // 仅负责显示修改学生姓名菜单
+    printf("【修改学生姓名】\n");
+    printf("请输入学号：");
+    int newStudentId;
+    scanf("%d", &newStudentId);
+    printf("请输入新姓名：");
+    char* newStudentName = malloc(MAX_NAME_LEN);
+    scanf("%s", newStudentName);
+    printf("确认修改吗？（1.确认 2.取消）：");
+    int choice;
+    scanf("%d", &choice);
+    if (choice == 1) {
+        printf("确认修改！\n");
+        int studentIdx = searchStudent(newStudentId, studentIds, count);
+        if (studentIdx == -1) {
+            printf("未找到该学号的学生！\n");
+        } else {
+            midModifyStudentName(studentIdx, studentNames, newStudentName);
+            free(newStudentName);
+        }
+    } else {
+        printf("取消修改！\n");
+    }
+    return 0;
+
+
+
+
+}
+
+//班级信息复制功能函数
+int copyClassInfo(int copyClassIdx, int pasteClassIdx, int classCountArr[], int* classScoreArr[], int* studentIdArr[], char** studentNameArr[]) {
+    // 仅负责复制班级信息
+    classCountArr[pasteClassIdx] = classCountArr[copyClassIdx]; // 复制学生人数
+    // 先释放旧内存
+    free(studentIdArr[pasteClassIdx]);
+    free(studentNameArr[pasteClassIdx]);
+    free(classScoreArr[pasteClassIdx]);
+    classScoreArr[pasteClassIdx] = NULL;
+    studentIdArr[pasteClassIdx] = NULL;
+    studentNameArr[pasteClassIdx] = NULL;
+    // 分配内存
+    studentIdArr[pasteClassIdx] = malloc(classCountArr[pasteClassIdx] * sizeof(int));
+    if (studentIdArr[pasteClassIdx] == NULL) {
+        printf("内存分配失败！\n");
+        return -1;
+    }
+    studentNameArr[pasteClassIdx] = malloc(classCountArr[pasteClassIdx] * sizeof(char*));
+    if (studentNameArr[pasteClassIdx] == NULL) {
+        printf("内存分配失败！\n");
+        return -1;
+    }
+    classScoreArr[pasteClassIdx] = malloc(classCountArr[pasteClassIdx] * sizeof(int));
+    if (classScoreArr[pasteClassIdx] == NULL) {
+        printf("内存分配失败！\n");
+        return -1;
+    }
+    // 开始复制
+    for (int i = 0; i < classCountArr[pasteClassIdx]; i++) {
+        studentNameArr[pasteClassIdx][i] = malloc(strlen(studentNameArr[copyClassIdx][i]) + 1);
+        if (studentNameArr[pasteClassIdx][i] == NULL) {
+            printf("内存分配失败！\n");
+            return -1;
+        }
+        strcpy(studentNameArr[pasteClassIdx][i], studentNameArr[copyClassIdx][i]); // 复制姓名
+        studentIdArr[pasteClassIdx][i] = studentIdArr[copyClassIdx][i]; // 复制学号
+        classScoreArr[pasteClassIdx][i] = classScoreArr[copyClassIdx][i]; // 复制成绩
+    }
+    printf("班级信息复制成功！\n");
+    return 0;
+}
+
+//班级信息复制菜单函数
+int copyClassInfoMenu(int classCountArr[], int* classScoreArr[], int* studentIdArr[], char** studentNameArr[]){
+    // 仅负责显示班级信息复制菜单
+    printf("【班级信息复制】\n");
+    printf("请输入要复制的班级编号（1-%d）：", MAX_CLASSES);
+    int copyClassId, pasteClassId;
+    scanf("%d", &copyClassId);
+    if (copyClassId < 1 || copyClassId > MAX_CLASSES) {
+        printf("输入错误！请输入一个1到%d之间的整数。\n", MAX_CLASSES);
+        return -1;
+    }
+    printf("请输入要粘贴的班级编号（1-%d）：", MAX_CLASSES);
+    scanf("%d", &pasteClassId);
+    if (pasteClassId < 1 || pasteClassId > MAX_CLASSES) {
+        printf("输入错误！请输入一个1到%d之间的整数。\n", MAX_CLASSES);
+        return -1;
+    }
+    printf("是否覆盖目标班级数据（1.是 2.否）：");
+    int choice;
+    scanf("%d", &choice);
+    if (choice != 1 && choice != 2) {
+        printf("输入错误！请输入1或2。\n");
+        return -1;
+    }
+    copyClassInfo(copyClassId - 1, pasteClassId - 1, classCountArr, classScoreArr, studentIdArr, studentNameArr);
+    return 0;
+
+}
+
+
+// 主函数
 int main(void) {
     // 初始化变量
     int sum = 0; //总成绩
@@ -324,11 +450,21 @@ int main(void) {
                 int searchStudentId;
                 printf("请输入要查找的学号：");
                 scanf("%d", &searchStudentId);
-                int ret = searchStudent(searchStudentId, classScoreArr[classIdx], studentIdArr[classIdx],
+                int ret = searchStudent(searchStudentId, studentIdArr[classIdx],
                                         classCountArr[classIdx]);
                 if (ret == -1) {
                     printf("未找到该学号的学生！\n");
+                } else {
+                    printf("学号：%d，成绩：%d，等级：%s\n", studentIdArr[classIdx][ret], classScoreArr[classIdx][ret], getGrade(classScoreArr[classIdx][ret]));
                 }
+                break;
+            }
+            case 7: {//修改学生姓名
+                modifyStudentNameMenu(studentIdArr[classIdx], classCountArr[classIdx], studentNameArr[classIdx]);
+                break;
+            }
+            case 8: {//复制班级信息
+                copyClassInfoMenu(classCountArr, classScoreArr, studentIdArr, studentNameArr);
                 break;
             }
             default:
