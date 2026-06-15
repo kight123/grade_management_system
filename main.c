@@ -16,6 +16,7 @@ int displayMenu(int classIdx, int order) {
     printf("6. 查找学生成绩\n");
     printf("7. 修改学生姓名\n");
     printf("8. 复制班级信息\n");
+    printf("9. 按姓名关键字模糊查找\n");
     printf("0. 退出\n");
     printf("请输入您的选择：");
     int choice;
@@ -379,6 +380,27 @@ int copyClassInfoMenu(int classCountArr[], int* classScoreArr[], int* studentIdA
 
 }
 
+// 按姓名关键字模糊查找菜单函数
+int searchStudentByNameMenu(int studentIds[], int count, char* studentNames[]) {
+    // 仅负责显示按姓名关键字模糊查找菜单
+    printf("【按姓名关键字模糊查找】\n");
+    printf("请输入要查找的姓名关键字：");
+    char keyword[MAX_NAME_LEN];
+    scanf("%s", keyword);
+    int j = 0;
+    for (int i = 0; i < count; i++) {
+        if (strstr(studentNames[i], keyword) != NULL) {
+            printf("学号：%d 姓名：%s\n", studentIds[i], studentNames[i]);
+            j++;
+        }
+    }
+    printf("共找到%d个学生！\n", j);
+    if (j == 0) {
+        printf("未找到该姓名关键字的学生！\n");
+    }
+    printf("\n");
+    return 0;
+}
 
 // 主函数
 int main(void) {
@@ -465,6 +487,10 @@ int main(void) {
             }
             case 8: {//复制班级信息
                 copyClassInfoMenu(classCountArr, classScoreArr, studentIdArr, studentNameArr);
+                break;
+            }
+            case 9: {//按姓名关键字模糊查找
+                searchStudentByNameMenu(studentIdArr[classIdx], classCountArr[classIdx], studentNameArr[classIdx]);
                 break;
             }
             default:
